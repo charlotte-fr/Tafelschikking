@@ -377,7 +377,52 @@ button.secondary {
   text-transform: uppercase;
 }
 
+.panel-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.add-guest-btn {
+  border: 1px solid var(--ts-gold);
+  border-radius: var(--ts-radius-2);
+  background: rgba(201, 169, 97, 0.12);
+  color: #3f2f1d;
+  font-family: var(--ts-font-ui);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.22rem 0.58rem;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+
+.add-guest-btn:hover {
+  background: rgba(201, 169, 97, 0.24);
+  border-color: var(--ts-ink);
+}
+
+.add-guest-input {
+  width: 100%;
+  border: 1px solid var(--ts-gold);
+  border-radius: var(--ts-radius-2);
+  background: #fff;
+  font-family: var(--ts-font-ui);
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--ts-ink);
+  padding: 0.36rem 0.45rem;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(201, 169, 97, 0.2);
+}
+
+.add-guest-input::placeholder {
+  color: var(--ts-ink-mute);
+  font-weight: 400;
+}
+
 .guest-chip {
+  position: relative;
   width: 100%;
   border: 1px solid rgba(26, 26, 26, 0.18);
   border-radius: var(--ts-radius-2);
@@ -420,6 +465,50 @@ button.secondary {
 
 .guest-chip.has-diet {
   border-left: 3px solid rgba(74, 90, 110, 0.75);
+}
+
+.chip-delete {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ts-radius-1);
+  background: transparent;
+  color: var(--ts-ink-mute);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 120ms, color 120ms, background 120ms;
+}
+
+.guest-chip:hover .chip-delete {
+  opacity: 1;
+}
+
+.chip-delete:hover {
+  color: var(--ts-alert);
+  background: rgba(140, 58, 46, 0.1);
+}
+
+.name-edit-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid var(--ts-gold);
+  background: transparent;
+  font-family: var(--ts-font-ui);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.16;
+  color: var(--ts-ink);
+  padding: 0;
+  outline: none;
 }
 
 .guest-chip.drag-origin {

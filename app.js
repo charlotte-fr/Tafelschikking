@@ -32,6 +32,7 @@ const elements = {
   resetBtn: document.getElementById("resetBtn"),
   statusLine: document.getElementById("statusLine"),
   guestCountBadge: document.getElementById("guestCountBadge"),
+  addGuestBtn: document.getElementById("addGuestBtn"),
   unassignedZone: document.getElementById("unassignedZone"),
   tableAName: document.getElementById("tableAName"),
   tableBName: document.getElementById("tableBName"),
@@ -75,6 +76,8 @@ function bindControls() {
       setStatus("Planner reset.");
     }
   });
+
+  elements.addGuestBtn.addEventListener("click", startAddGuest);
 
   elements.unassignedZone.addEventListener("dragover", (event) => event.preventDefault());
   elements.unassignedZone.addEventListener("dragenter", () => elements.unassignedZone.classList.add("over"));
@@ -265,7 +268,7 @@ function renderUnassigned() {
   state.unassigned.forEach((guestId) => {
     const guest = state.guestsById.get(guestId);
     if (!guest) return;
-    elements.unassignedZone.appendChild(createGuestChip(guest));
+    elements.unassignedZone.appendChild(createGuestChip(guest, true));
   });
 }
 
@@ -293,7 +296,7 @@ function renderCounts() {
   }
 }
 
-function createGuestChip(guest) {
+function createGuestChip(guest, inPool = false) {
   const chip = document.createElement("article");
   chip.className = "guest-chip";
   chip.dataset.guestId = guest.id;
@@ -302,6 +305,10 @@ function createGuestChip(guest) {
   const name = document.createElement("div");
   name.className = "guest-name";
   name.textContent = guest.name;
+  name.addEventListener("dblclick", (event) => {
+    event.stopPropagation();
+    startNameEdit(chip, name, guest);
+  });
   chip.appendChild(name);
 
   const dietaryTags = splitDietaryTags(guest.dietary);
@@ -311,6 +318,20 @@ function createGuestChip(guest) {
     badge.className = "diet-tag";
     badge.textContent = dietaryTags.join(" | ");
     chip.appendChild(badge);
+  }
+
+  if (inPool) {
+    const del = document.createElement("button");
+    del.className = "chip-delete";
+    del.setAttribute("aria-label", "Remove guest");
+    del.setAttribute("type", "button");
+    del.textContent = "×";
+    del.addEventListener("pointerdown", (event) => event.stopPropagation());
+    del.addEventListener("click", (event) => {
+      event.stopPropagation();
+      deleteGuest(guest.id);
+    });
+    chip.appendChild(del);
   }
 
   chip.addEventListener("dragstart", (event) => {
@@ -332,6 +353,76 @@ function createGuestChip(guest) {
   });
 
   return chip;
+}
+
+function startNameEdit(chip, nameEl, guest) {
+  chip.draggable = false;
+  const input = document.createElement("input");
+  input.className = "name-edit-input";
+  input.value = guest.name;
+  nameEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let done = false;
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    if (save) {
+      const value = input.value.trim();
+      if (value) {
+        state.guestsById.get(guest.id).name = value;
+        saveState();
+      }
+    }
+    renderAll();
+  };
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); finish(true); }
+    if (event.key === "Escape") { finish(false); }
+  });
+  input.addEventListener("blur", () => finish(true));
+}
+
+function deleteGuest(guestId) {
+  state.guestsById.delete(guestId);
+  state.unassigned = state.unassigned.filter((id) => id !== guestId);
+  state.seats = state.seats.map((id) => (id === guestId ? null : id));
+  renderAll();
+  saveState();
+}
+
+function startAddGuest() {
+  if (elements.unassignedZone.querySelector(".add-guest-input")) return;
+
+  const input = document.createElement("input");
+  input.className = "add-guest-input";
+  input.placeholder = "Guest name…";
+  elements.unassignedZone.prepend(input);
+  input.focus();
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    const name = input.value.trim();
+    input.remove();
+    if (!name) return;
+    const id = `g_${Date.now()}`;
+    const order = state.guestsById.size;
+    state.guestsById.set(id, { id, name, dietary: "", order });
+    addToUnassigned(id);
+    renderAll();
+    saveState();
+    setStatus(`Added "${name}" to the guest list.`);
+  };
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); finish(); }
+    if (event.key === "Escape") { done = true; input.remove(); }
+  });
+  input.addEventListener("blur", finish);
 }
 
 function splitDietaryTags(rawValue) {
