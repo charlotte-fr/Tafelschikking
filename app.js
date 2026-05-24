@@ -268,7 +268,7 @@ function renderUnassigned() {
   state.unassigned.forEach((guestId) => {
     const guest = state.guestsById.get(guestId);
     if (!guest) return;
-    elements.unassignedZone.appendChild(createGuestChip(guest));
+    elements.unassignedZone.appendChild(createGuestChip(guest, true));
   });
 }
 
@@ -296,7 +296,7 @@ function renderCounts() {
   }
 }
 
-function createGuestChip(guest) {
+function createGuestChip(guest, inPool = false) {
   const chip = document.createElement("article");
   chip.className = "guest-chip";
   chip.dataset.guestId = guest.id;
@@ -320,17 +320,19 @@ function createGuestChip(guest) {
     chip.appendChild(badge);
   }
 
-  const del = document.createElement("button");
-  del.className = "chip-delete";
-  del.setAttribute("aria-label", "Remove guest");
-  del.setAttribute("type", "button");
-  del.textContent = "×";
-  del.addEventListener("pointerdown", (event) => event.stopPropagation());
-  del.addEventListener("click", (event) => {
-    event.stopPropagation();
-    deleteGuest(guest.id);
-  });
-  chip.appendChild(del);
+  if (inPool) {
+    const del = document.createElement("button");
+    del.className = "chip-delete";
+    del.setAttribute("aria-label", "Remove guest");
+    del.setAttribute("type", "button");
+    del.textContent = "×";
+    del.addEventListener("pointerdown", (event) => event.stopPropagation());
+    del.addEventListener("click", (event) => {
+      event.stopPropagation();
+      deleteGuest(guest.id);
+    });
+    chip.appendChild(del);
+  }
 
   chip.addEventListener("dragstart", (event) => {
     dragGuestId = guest.id;
